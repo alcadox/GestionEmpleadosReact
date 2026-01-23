@@ -43,9 +43,9 @@ app.post("/registrarUsuario", (req, res) =>{
     const contrasena = req.body.password;
 
     // validacion simple para verificar que no vengan campos vacios
-    if (correo == "" || contrasena == "" || nombre == ""){
-        return res.json("empty");
-    } else if (correo.includes("@") == false){ // validacion simple para verificar que el correo tenga un formato valido
+    if (!nombre || !correo || !contrasena) return res.json("empty");
+
+    if (correo.includes("@") == false){ // validacion simple para verificar que el correo tenga un formato valido
         return res.json("invalid");
     }
 
