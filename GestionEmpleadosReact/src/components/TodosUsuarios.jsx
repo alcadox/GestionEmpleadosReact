@@ -33,6 +33,20 @@ const TodosUsuarios = () => {
         }
     };
 
+    // insertarUsuariosDePrueba: función para insertar usuarios de prueba
+    const insertarUsuariosDePrueba = async () => {
+        try {
+            await axios.post("http://localhost:3001/insertarUsuariosDePrueba");
+            // Volver a cargar la lista de usuarios después de insertar
+            const respuesta = await axios.get("http://localhost:3001/todosUsuarios");
+            establecerUsuarios(respuesta.data);
+        } catch (error) {
+            console.log(error);
+        }
+        // ocultamos el boton despues de insertar
+        document.querySelector("button").style.display = "none";
+    };
+
     return (
         <div className="container py-5">
             {/* Header */}
@@ -41,6 +55,12 @@ const TodosUsuarios = () => {
                 <h2 className="fw-bold mb-0">Gestión de Usuarios</h2>
                 <small className="text-muted">Panel administrativo · By alcadox</small>
                 </div>
+                <button
+                className="btn btn-outline-warning"
+                onClick={insertarUsuariosDePrueba}
+                >
+                Insertar 20 usuarios de prueba
+                </button>
                 <Link to="/agregarUsuario" className="btn btn-primary btn-lg shadow">
                 + Agregar Usuario
                 </Link>
@@ -53,7 +73,7 @@ const TodosUsuarios = () => {
                     <table className="table table-hover align-middle mb-0">
                     <thead className="table-dark">
                         <tr>
-                        <th>#</th>
+                        <th>ID</th>
                         <th>Nombre</th>
                         <th>Email</th>
                         <th className="text-center">Acciones</th>
@@ -63,7 +83,7 @@ const TodosUsuarios = () => {
                         {usuarios.length > 0 ? (
                         usuarios.map((usuario, index) => (
                             <tr key={usuario.id}>
-                            <td className="fw-bold">{index + 1}</td>
+                            <td className="fw-bold">{usuario.id}</td>
                             <td>{usuario.name}</td>
                             <td>
                                 <span className="badge bg-light text-dark">
@@ -77,6 +97,12 @@ const TodosUsuarios = () => {
                                 >
                                 Eliminar
                                 </button>
+                                <Link
+                                to={`/editarUsuario/${usuario.id}`}
+                                className="btn btn-outline-success btn-sm px-3 ms-3"
+                                >
+                                Editar
+                                </Link>
                             </td>
                             </tr>
                         ))

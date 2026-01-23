@@ -90,30 +90,49 @@ app.delete("/eliminarUsuario/:id", (req, res) =>{
 });
 
 app.put("/actualizarUsuario/:id", (req, res) =>{
-    // obtenemos el id del usuario a actualizar
     const idUsuario = req.params.id;
-    // definimos la consulta, ? significa que es un valor que se pasará despues
     const consulta = "UPDATE usuario SET `name`= ?, `email`= ?, `password`= ? WHERE id = ?";
-    // obtenemos los nuevos valores del cuerpo de la peticion
     const valores = [
         req.body.name,
         req.body.email,
         req.body.password,
     ];
-    
-    // validamos que no vengan campos vacios
-    valores.forEach(valor => {
-        if (valor == "") {
-            return res.json("empty");
-        }
-    });
 
-    // ejecutamos la consulta
-    db.query(consulta, [...valores, idUsuario], (error, resultado) =>{
+    // Validar campos vacíos
+    if (valores.some(valor => !valor)) {  // some devuelve true si al menos un campo está vacío
+        return res.json("empty"); // retorna inmediatamente y no sigue ejecutando
+    }
+
+    // Validar correo
+    if (!req.body.email.includes("@")) {
+        return res.json("invalid");
+    }
+
+    db.query(consulta, [...valores, idUsuario], (error, resultado) => {
         if (error) return res.json(error);
         return res.json(resultado);
     });
+});
 
+// insertar usuarios de prueba
+app.post("/insertarUsuariosDePrueba", (req, res) =>{
+    const usuariosDePrueba = [];
+    for (let i = 1; i <= 20; i++){
+        usuariosDePrueba.push([`Usuario ${i}`, `
+            usuario${i}@gmail.com`,
+            `contrasena${i}`
+        ]);
+    }
+
+    const consulta = "INSERT INTO usuario (name, email, password) VALUES ?";
+
+    db.query(consulta, [usuariosDePrueba], (error, resultado) => {
+        if (error) {
+            console.log(error);
+            return res.json(error);
+        }
+        return res.json(resultado);
+    });
 });
 
 // log para verificar que el servidor funciona

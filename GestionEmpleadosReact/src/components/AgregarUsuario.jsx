@@ -36,7 +36,7 @@ const AgregarUsuario = () => {
         e.preventDefault();
 
         try {
-            const respuesta =await axios.post("http://localhost:3001/registrarUsuario", usuario);
+            const respuesta = await axios.post("http://localhost:3001/registrarUsuario", usuario);
             // Navegar de vuelta a la lista de usuarios después de agregar
             if (respuesta.data === "empty"){
                 alert("Por favor completa todos los campos.");
